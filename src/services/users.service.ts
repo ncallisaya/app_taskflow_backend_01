@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client'; 
 import prisma from '../config/prisma'; 
 import { CreateUserDto, UpdateUserDto, UserPublic } from '../types/users.types'; 
+import bcrypt from 'bcrypt';
  
 // Objeto que define qué campos devolver (excluye passwordHash) 
 const USER_SELECT = { 
@@ -35,7 +36,8 @@ export const usersService = {
       data: { 
         name: data.name, 
         email: data.email, 
-        passwordHash: data.password, // TODO Clase 3: usar bcrypt 
+        //passwordHash: data.password, // TODO Clase 3: usar bcrypt 
+        passwordHash: await bcrypt.hash(data.password,10)
       }, 
       select: USER_SELECT, 
     }); 

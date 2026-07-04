@@ -12,7 +12,7 @@ const router = Router();
  *     summary: Lista todos los proyectos
  *     responses:
  *       200:
- *         description: Lista de proyectos
+ *         description: Lista de proyectoss
  *         content:
  *           application/json:
  *             schema:

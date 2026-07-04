@@ -4,7 +4,7 @@ import { CreateProjectDto, UpdateProjectDto, ProjectPublic } from '../types/proj
 export const projectsService = { 
  
   // Lista todos los proyectos con el conteo de tareas de cada uno 
-  async findAll() { 
+  async findAll(): Promise<ProjectPublic[]> { 
     return prisma.project.findMany({ 
       orderBy: { createdAt: "desc" }, 
       include: { 

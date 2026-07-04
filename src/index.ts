@@ -2,12 +2,18 @@ import express, { Application, Request, Response } from 'express';
 import cors from 'cors'; 
 import dotenv from 'dotenv'; 
 import swaggerUi from 'swagger-ui-express';
-import swaggerSpec from './config/swagger';
-
-// Importar rutas 
-import healthRouter from './routes/health'; 
+import healthRouter from './routes/health';
 import routesUsers from './routes/users';
 import routesProjects from './routes/projects';
+import taskRoute from './routes/tasks';
+//import authRouter from './routes/auth';
+import authRoute from './routes/auth';
+import commentsRouter from './routes/comments';
+import swaggerSpec from './config/swagger';
+import { createAuthMiddleware } from './middleware/auth.middleware';
+import { success, error } from './utils/api-response';
+
+
  
  
 // Cargar variables de entorno (SIEMPRE primero) 
@@ -15,7 +21,8 @@ dotenv.config();
  
 // Crear la aplicación Express con tipado TypeScript 
 const app: Application = express(); 
-const PORT: number = parseInt(process.env.PORT || "3000", 10); 
+const PORT = process.env.PORT || 3000;
+//const PORT: number = parseInt(process.env.PORT || "3000", 10); 
  
 // ──────────────────────────────────────────────────── 
 // MIDDLEWARES GLOBALES 
@@ -31,6 +38,16 @@ app.use(express.json());
 // Parsear form data del body 
 app.use(express.urlencoded({ extended: true })); 
  
+// ── Documentación Swagger ────────────────────────
+//app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
+  customCss: `.opblock-summary .authorization__btn { display: none }`,
+}));
+
+// Auth global para /api (excluye POST /auth/register y POST /auth/login)
+const authMw = createAuthMiddleware();
+app.use('/api', authMw);
+
 // ──────────────────────────────────────────────────── 
 // RUTAS 
 // ──────────────────────────────────────────────────── 
@@ -42,33 +59,42 @@ app.use('/api/users', routesUsers);
 
 app.use('/api/projects', routesProjects);
 
+app.use('/api/auth', authRoute);
+
+app.use('/api/task', taskRoute);
+
+app.use('/api/comments', commentsRouter); 
+
  
 // Ruta raíz informativa 
 app.get('/', (req: Request, res: Response) => { 
-  res.json({ 
+   success(res, {
+    version: '1.0.0',
+    docs: '/api-docs',
+  }, 'TaskFlow API');
+  //res.json({ 
     //project: 'TaskFlow API', 
-    message: 'TaskFlow API - clase 1', 
-    version: '1.0.0', 
-    clase: 1, 
-    description: 'Servidor Express con TypeScript + PostgreSQL', 
-    endpoints: { 
-      health: 'GET /health', 
-    }, 
-  }); 
+    //message: 'TaskFlow API - clase 1', 
+    //version: '1.0.0', 
+    //clase: 1, 
+    //description: 'Servidor Express con TypeScript + PostgreSQL', 
+    //endpoints: { 
+    //  health: 'GET /health', 
+    //}, 
+  //}); 
 }); 
  
-// Documentación Swagger 
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 // ──────────────────────────────────────────────────── 
 // MANEJO DE RUTAS NO ENCONTRADAS (404) 
 // ──────────────────────────────────────────────────── 
 app.use((req: Request, res: Response) => { 
-  res.status(404).json({ 
-    error: 'Ruta no encontrada', 
-    path: req.path, 
-    method: req.method, 
-  }); 
+  error(res, 'Ruta no encontrada', 404);
+  //res.status(404).json({ 
+   // error: 'Ruta no encontrada', 
+   // path: req.path, 
+   // method: req.method, 
+  //}); 
 }); 
  
 // ──────────────────────────────────────────────────── 
