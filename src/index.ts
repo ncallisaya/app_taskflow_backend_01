@@ -30,7 +30,16 @@ const PORT = process.env.PORT || 3000;
 // ──────────────────────────────────────────────────── 
  
 // Permitir requests desde otros dominios (necesario para el frontend) 
-app.use(cors()); 
+//app.use(cors()); 
+// Reemplaza app.use(cors()) con esta versión específica: 
+app.use(cors({ 
+  origin: ['http://localhost:5173',
+           'http://localhost:5174',
+           'http://localhost:4173'], 
+  credentials: true, 
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'], 
+  allowedHeaders: ['Content-Type', 'Authorization'], 
+})); 
  
 // Parsear JSON del body de los requests 
 app.use(express.json()); 
